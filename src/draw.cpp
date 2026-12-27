@@ -15,6 +15,7 @@
     #include "glcdfont.h"
 #endif
 
+Colour Draw::ScreenBuffer[SCREEN_PIXEL_COUNT];
 Colour Draw::SpriteTransparentColour = DEFAULT_SPRITE_TRANSPARENT_COLOUR;
 bool Draw::SpriteTransparency = true;
 

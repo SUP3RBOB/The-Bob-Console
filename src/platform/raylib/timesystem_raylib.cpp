@@ -3,6 +3,7 @@
 #include <raylib.h>
 
 float Time::StartTime = 0.0f;
+float Time::DeltaTime = 1.0f / DEFAULT_FPS;
 
 void Time::SetStartTimeToNow() {
     StartTime = GetTime();
@@ -17,13 +18,14 @@ float Time::GetElapsed() {
 }
 
 float Time::GetDeltaTime() {
-    return GetFrameTime();
+    return DeltaTime;
 }
 
-float Time::GetCurrentFPS() {
+int32 Time::GetCurrentFPS() {
     return GetFPS();
 }
 
-void Time::SetFPS(float newFPS) {
+void Time::SetFPS(int32 newFPS) {
     SetTargetFPS(newFPS);
+    DeltaTime = 1.0f / newFPS;
 }

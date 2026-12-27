@@ -15,8 +15,6 @@ namespace {
     Texture2D ScreenTexture = {};
 }
 
-Colour Draw::ScreenBuffer[SCREEN_PIXEL_COUNT];
-
 void Draw::Initialize() {
     ScreenImage.data = ScreenBuffer;
     ScreenTexture = LoadTextureFromImage(ScreenImage);

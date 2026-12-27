@@ -415,13 +415,13 @@ namespace {
     }
 
     int Lua_GetFPS(lua_State* L) {
-        float fps = Time::GetCurrentFPS();
-        lua_pushnumber(L, fps);
+        int32 fps = Time::GetCurrentFPS();
+        lua_pushinteger(L, fps);
         return 1;
     }
 
     int Lua_SetFPS(lua_State* L) {
-        float fps = luaL_checknumber(L, 1);
+        int32 fps = luaL_checkinteger(L, 1);
         Time::SetFPS(fps);
         return 0;
     }

@@ -1,14 +1,16 @@
 #pragma once
 
 #include "static_class.h"
+#include "integers.h"
 
-#define DEFAULT_FPS 30.0f
+#define DEFAULT_FPS 30
 
 class Time {
     STATIC_CLASS(Time)
 
 private:
     static float StartTime;
+    static float DeltaTime;
 
 public:
     static void SetStartTimeToNow();
@@ -16,6 +18,6 @@ public:
     static bool IsWaitingForFrame();
     static float GetElapsed();
     static float GetDeltaTime();
-    static float GetCurrentFPS();
-    static void SetFPS(float newFPS);
+    static int32 GetCurrentFPS();
+    static void SetFPS(int32 newFPS);
 };

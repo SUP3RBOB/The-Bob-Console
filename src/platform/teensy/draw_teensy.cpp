@@ -11,8 +11,6 @@ namespace {
     ILI9341_t3 Tft = ILI9341_t3(TFT_CS, TFT_DC, TFT_RST);
 }
 
-Colour Draw::ScreenBuffer[SCREEN_PIXEL_COUNT];
-
 FLASHMEM void Draw::Initialize() {
     Tft.begin();
     Tft.setRotation(3);
