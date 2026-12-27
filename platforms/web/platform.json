@@ -1,0 +1,9 @@
+{
+    "name": "web",
+    "title": "Web",
+    "description": "Web export using Emscripten",
+    "version": "1.0.0",
+    "engines": {
+        "platformio": "^6.0.0"
+    }
+}

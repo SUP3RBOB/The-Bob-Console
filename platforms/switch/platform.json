@@ -1,0 +1,9 @@
+{
+    "name": "switch",
+    "title": "Switch",
+    "description": "Switch export using Devkitpro",
+    "version": "1.0.0",
+    "engines": {
+        "platformio": "^6.0.0"
+    }
+}
