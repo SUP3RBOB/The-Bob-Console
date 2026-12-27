@@ -61,15 +61,6 @@ local score_collider_template = {
 local score_collider_height = 80
 
 function setup()
-    if file_exists("highscore.txt") then
-        local highscore_file = file_open("highscore.txt")
-        local highscore_import = tonumber(file_read_all(highscore_file))
-        if highscore_import ~= nil then
-            highscore = highscore_import
-        end
-        file_close(highscore_file)
-    end
-
     math.randomseed(get_random_seed())
 end
 
@@ -277,15 +268,6 @@ function game_over()
     sound_play("death.wav", 0.5)
     game_started = false
     is_game_over = true
-    -- if score > highscore then
-    --     highscore = score
-    --     if file_exists("highscore.txt") then
-    --         file_remove("highscore.txt")
-    --     end
-    --     local highscore_file = file_open("highscore.txt", FILE_WRITE)
-    --     file_write(highscore_file, tostring(highscore))
-    --     file_close(highscore_file)
-    -- end
 end
 
 function restart()

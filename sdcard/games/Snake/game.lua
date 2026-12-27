@@ -198,14 +198,6 @@ end
 function save_highscore()
     if Game.score > Game.highscore then
         Game.highscore = Game.score
-        
-        if file_exists("highscore.txt") then
-            file_remove("highscore.txt")
-        end
-
-        local file = file_open("highscore.txt")
-        file_write(file, tostring(Game.highscore))
-        file_close(file)
     end
 end
 
@@ -256,14 +248,6 @@ end
 
 function setup()
     math.randomseed(get_random_seed())
-
-    if file_exists("highscore.txt") then
-        local file = file_open("highscore.txt")
-        local contents = file_read_all(file)
-
-        Game.highscore = tonumber(contents)
-        file_close(file)
-    end
 end
 
 function loop()
