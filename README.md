@@ -1,2 +1,16 @@
-# The-Bob-Console
-Firmware for a game console I made.
+# The Bob Console
+The Bob Console is a custom built handheld device that runs on a Teensy 4.1. This repository contains the fimrware of the console.
+
+## Platforms
+The firmware can be compiled to different platforms. This sort of makes the Bob Console a fantasy console except it was initally made for actual hardware. For the most part all features work on every platform. Development is done with the original hardware in mind meaning if something can't run on Teensy, it shouldn't be added.
+
+| Platform | Notes |
+| --- | --- |
+| Teensy 4.1 | Main target platform |
+| Windows |  |
+| Mac OS |  |
+| Linux |  |
+| Web | Requires Emscripten |
+| Android (WIP) |  |
+| iOS (WIP) |  |
+| Switch | Requires Devkitpro |

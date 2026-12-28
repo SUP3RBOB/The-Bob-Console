@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <string_view>
 #include <algorithm>
+#include "integers.h"
 
 namespace {
     std::unordered_map<std::string_view, Sound> SavedSounds;
@@ -35,7 +36,7 @@ void SoundPlayer::Deinitialize() {
 }
 
 void SoundPlayer::Update() {
-    for (int i = 0; i < MAX_PLAYING_SOUNDS; i++) {
+    for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
         if (IsSoundPlaying(Sounds[i].SoundAsset)) {
             Sounds[i].Timer += GetFrameTime();
             Sounds[i].Timer = std::min(Sounds[i].Timer, Length(&Sounds[i]));
@@ -44,7 +45,7 @@ void SoundPlayer::Update() {
 }
 
 BSound* SoundPlayer::Play(const char* filePath, float volume) {
-    for (int i = 0; i < MAX_PLAYING_SOUNDS; i++) {
+    for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
         if (!IsSoundPlaying(Sounds[i].SoundAsset) && !Sounds[i].Paused) {
             volume = std::max(volume, 0.0f);
             Sounds[i].SoundAsset = TryGetSoundFromSaved(filePath);
@@ -92,7 +93,7 @@ void SoundPlayer::Stop(BSound* sound) {
 }
 
 void SoundPlayer::StopAllSounds() {
-    for (int i = 0; i < MAX_PLAYING_SOUNDS; i++) {
+    for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
         StopSound(Sounds[i].SoundAsset);
     }
 }
@@ -100,7 +101,7 @@ void SoundPlayer::StopAllSounds() {
 void SoundPlayer::SetGameVolume(float volume) {
     GameVolume = std::max(volume, 0.0f);
 
-    for (int i = 0; i < MAX_PLAYING_SOUNDS; i++) {
+    for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
         SetSoundVolume(Sounds[i].SoundAsset, ToGain(GameVolume * Sounds[i].Volume));
     }
 }
