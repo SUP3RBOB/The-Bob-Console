@@ -138,7 +138,7 @@ void Engine::RunGameLoop() {
         lua_pop(LuaState, 1);
     }
 
-    if (Input::IsButtonHeld(BUTTON_START) && Input::IsButtonHeld(BUTTON_SELECT)) {
+    if (Input::IsButtonPressed(BUTTON_START) && Input::IsButtonPressed(BUTTON_SELECT)) {
         Restart();
     }
 }

@@ -2,12 +2,12 @@
 
 #include <raylib.h>
 #include <unordered_map>
-#include <string_view>
+#include <string>
 #include <algorithm>
 #include "integers.h"
 
 namespace {
-    std::unordered_map<std::string_view, Sound> SavedSounds;
+    std::unordered_map<std::string, Sound> SavedSounds;
 
     Sound TryGetSoundFromSaved(const char* filePath) {
         if (SavedSounds.count(filePath) > 0) {
@@ -32,6 +32,7 @@ void SoundPlayer::Deinitialize() {
         }
     }
 
+    SavedSounds.clear();
     CloseAudioDevice();
 }
 

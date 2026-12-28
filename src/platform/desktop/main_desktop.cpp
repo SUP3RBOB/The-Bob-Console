@@ -6,13 +6,17 @@
 #include "timesystem.h"
 
 int main() {
-    const int ScreenWidth = 640;
-    const int ScreenHeight = 480;
-    InitWindow(ScreenWidth, ScreenHeight, "The Bob Console");
+    const int32 WindowWidth = 640;
+    const int32 WindowHeight = 480;
+    InitWindow(WindowWidth, WindowHeight, "The Bob Console");
 
-    const int ViewWidth = 320;
-    const int ViewHeight = 240;
-    RenderTexture2D view = LoadRenderTexture(ViewWidth, ViewHeight);
+    const int32 TextureWidth = 320;
+    const int32 TextureHeight = 240;
+    float TextureDrawX = 0.0f;
+    RenderTexture2D RenderTexture = LoadRenderTexture(TextureWidth, TextureHeight);
+
+    int32 ViewWidth = GetScreenWidth();
+    int32 ViewHeight = GetScreenHeight();
 
     Input::Initialize();
     Draw::Initialize();
@@ -22,6 +26,20 @@ int main() {
     SetTargetFPS(DEFAULT_FPS);
 
 	while (!Time::IsWaitingForFrame()) {
+        if (IsKeyPressed(KEY_F4)) {
+            ToggleBorderlessWindowed();
+
+            if (IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE)) {
+                ViewWidth = GetScreenWidth() * 3 / 4; // 4:3 Aspect ratio
+                TextureDrawX = (GetScreenWidth() - ViewWidth) / 2.0f;
+            } else {
+                ViewWidth = GetScreenWidth();
+                TextureDrawX = 0.0f;
+            }
+
+            ViewHeight = GetScreenHeight();
+        }
+
 		if (IsKeyPressed(KEY_BACKSLASH)) {
 	        TakeScreenshot("screenshot.png");
 	    }
@@ -29,19 +47,20 @@ int main() {
         Input::Update();
         Engine::RunGameLoop();
     
-        BeginTextureMode(view);
+        BeginTextureMode(RenderTexture);
         ClearBackground(BLACK);
         SoundPlayer::Update();
         Draw::Update();
         EndTextureMode();
 
         BeginDrawing();
-        DrawTexturePro(view.texture, { 0.0f, 0.0f, (float)view.texture.width, (float)-view.texture.height }, { 0, 0, (float)ScreenWidth, (float)ScreenHeight }, { 0.0f, 0.0f }, 0.0f, WHITE);
+        ClearBackground(BLACK);
+        DrawTexturePro(RenderTexture.texture, { 0.0f, 0.0f, (float)RenderTexture.texture.width, (float)-RenderTexture.texture.height }, { TextureDrawX, 0.0f, (float)ViewWidth, (float)ViewHeight }, { 0.0f, 0.0f }, 0.0f, WHITE);
         EndDrawing();
     }
 
     SoundPlayer::Deinitialize();
-    UnloadRenderTexture(view);
+    UnloadRenderTexture(RenderTexture);
     CloseWindow();
 
     return 0;
