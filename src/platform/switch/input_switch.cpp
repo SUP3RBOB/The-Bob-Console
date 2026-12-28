@@ -54,12 +54,23 @@ void Input::Update() {
 }
 
 bool Input::IsTouchingScreen() {
-    return TouchScreen.count > 0;
+    if (TouchScreen.count > 0) {
+        if (TouchScreen.touches[0].x < 160 || TouchScreen.touches[0].x >= 1120) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 void Input::GetTouchXY(int16& x, int16& y) {
-    if (TouchScreen.count > 0) {
-        x = (int16)TouchScreen.touches[0].x;
-        y = (int16)TouchScreen.touches[0].y;
+    if (IsTouchingScreen()) {
+        x = (int16)((TouchScreen.touches[0].x - 160) / 3);
+        y = (int16)(TouchScreen.touches[0].y / 3);
+    } else {
+        x = -1;
+        y = -1;
     }
 }

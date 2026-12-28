@@ -14,4 +14,4 @@ The firmware can be compiled to different platforms. This sort of makes the Bob 
 | Android (WIP) |  |
 | iOS (WIP) |  |
 | Switch | Requires Devkitpro |
-| 3DS | Requires Devkitpro |
+| 3DS (WIP) | Requires Devkitpro |
