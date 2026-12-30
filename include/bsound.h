@@ -23,10 +23,9 @@
 
     class BSound {
     public:
-        Sound SoundAsset;
+        Music SoundAsset;
         float Volume;
         bool Paused;
-        float Timer;
         
         BSound();
     };

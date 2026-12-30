@@ -46,10 +46,10 @@ int main() {
 	    
         Input::Update();
         Engine::RunGameLoop();
+        SoundPlayer::Update();
     
         BeginTextureMode(RenderTexture);
         ClearBackground(BLACK);
-        SoundPlayer::Update();
         Draw::Update();
         EndTextureMode();
 

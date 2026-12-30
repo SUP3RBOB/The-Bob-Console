@@ -1,8 +1,8 @@
 #include "bsound.h"
 
 BSound::BSound() :
+    SoundAsset({}),
 	Volume(1.0f),
-	Paused(false),
-	Timer(0.0f)
+	Paused(false)
 {
 }

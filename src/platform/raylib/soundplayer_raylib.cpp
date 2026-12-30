@@ -6,19 +6,6 @@
 #include <algorithm>
 #include "integers.h"
 
-namespace {
-    std::unordered_map<std::string, Sound> SavedSounds;
-
-    Sound TryGetSoundFromSaved(const char* filePath) {
-        if (SavedSounds.count(filePath) > 0) {
-            return LoadSoundAlias(SavedSounds[filePath]);
-        }
-
-        SavedSounds[filePath] = LoadSound(filePath);
-        return SavedSounds[filePath];
-    }
-}
-
 BSound SoundPlayer::Sounds[MAX_PLAYING_SOUNDS];
 
 void SoundPlayer::Initialize() {
@@ -26,34 +13,44 @@ void SoundPlayer::Initialize() {
 }
 
 void SoundPlayer::Deinitialize() {
-    for (auto& keyPair : SavedSounds) {
-        if (IsSoundValid(keyPair.second)) {
-            UnloadSound(keyPair.second);
+    for (BSound& sound : Sounds) {
+        if (IsMusicValid(sound.SoundAsset)) {
+            UnloadMusicStream(sound.SoundAsset);
         }
     }
 
-    SavedSounds.clear();
     CloseAudioDevice();
 }
 
 void SoundPlayer::Update() {
     for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
-        if (IsSoundPlaying(Sounds[i].SoundAsset)) {
-            Sounds[i].Timer += GetFrameTime();
-            Sounds[i].Timer = std::min(Sounds[i].Timer, Length(&Sounds[i]));
+        if (IsMusicValid(Sounds[i].SoundAsset)) {
+            UpdateMusicStream(Sounds[i].SoundAsset);
         }
     }
 }
 
 BSound* SoundPlayer::Play(const char* filePath, float volume) {
     for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
-        if (!IsSoundPlaying(Sounds[i].SoundAsset) && !Sounds[i].Paused) {
+        if (!IsMusicStreamPlaying(Sounds[i].SoundAsset) && !Sounds[i].Paused) {
+            if (IsMusicValid(Sounds[i].SoundAsset)) {
+                StopMusicStream(Sounds[i].SoundAsset);
+                UnloadMusicStream(Sounds[i].SoundAsset);
+            }
+
+            Sounds[i].SoundAsset = LoadMusicStream(filePath);
+            if (!IsMusicValid(Sounds[i].SoundAsset)) {
+                return nullptr;
+            }
+
             volume = std::max(volume, 0.0f);
-            Sounds[i].SoundAsset = TryGetSoundFromSaved(filePath);
-            SetSoundVolume(Sounds[i].SoundAsset, ToGain(GameVolume * volume));
+            Sounds[i].SoundAsset.looping = false;
+            SetMusicVolume(Sounds[i].SoundAsset, ToGain(GameVolume * volume));
             Sounds[i].Volume = volume;
-            PlaySound(Sounds[i].SoundAsset);
-            Sounds[i].Timer = 0.0f;
+            Sounds[i].Paused = false;
+            
+            PlayMusicStream(Sounds[i].SoundAsset);
+
             return &Sounds[i];
         }
     }
@@ -66,7 +63,7 @@ bool SoundPlayer::IsPlaying(BSound* sound) {
         return false;
     }
 
-    return IsSoundPlaying(sound->SoundAsset);
+    return IsMusicStreamPlaying(sound->SoundAsset);
 }
 
 bool SoundPlayer::IsPaused(BSound* sound) {
@@ -82,7 +79,7 @@ bool SoundPlayer::IsStopped(BSound* sound) {
         return true;
     }
 
-    return !IsSoundPlaying(sound->SoundAsset) && !sound->Paused;
+    return !IsMusicStreamPlaying(sound->SoundAsset) && !sound->Paused;
 }
 
 void SoundPlayer::Stop(BSound* sound) {
@@ -90,12 +87,12 @@ void SoundPlayer::Stop(BSound* sound) {
         return;
     }
 
-    StopSound(sound->SoundAsset);
+    StopMusicStream(sound->SoundAsset);
 }
 
 void SoundPlayer::StopAllSounds() {
     for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
-        StopSound(Sounds[i].SoundAsset);
+        StopMusicStream(Sounds[i].SoundAsset);
     }
 }
 
@@ -103,7 +100,7 @@ void SoundPlayer::SetGameVolume(float volume) {
     GameVolume = std::max(volume, 0.0f);
 
     for (int32 i = 0; i < MAX_PLAYING_SOUNDS; i++) {
-        SetSoundVolume(Sounds[i].SoundAsset, ToGain(GameVolume * Sounds[i].Volume));
+        SetMusicVolume(Sounds[i].SoundAsset, ToGain(GameVolume * Sounds[i].Volume));
     }
 }
 
@@ -112,7 +109,8 @@ void SoundPlayer::Pause(BSound* sound) {
         return;
     }
 
-    PauseSound(sound->SoundAsset);
+    PauseMusicStream(sound->SoundAsset);
+    sound->Paused = true;
 }
 
 void SoundPlayer::Resume(BSound* sound) {
@@ -120,7 +118,8 @@ void SoundPlayer::Resume(BSound* sound) {
         return;
     }
 
-    ResumeSound(sound->SoundAsset);
+    ResumeMusicStream(sound->SoundAsset);
+    sound->Paused = false;
 }
 
 float SoundPlayer::Position(BSound* sound) {
@@ -128,7 +127,7 @@ float SoundPlayer::Position(BSound* sound) {
         return -1.0f;
     }
 
-    return sound->Timer;
+    return GetMusicTimePlayed(sound->SoundAsset);
 }
 
 float SoundPlayer::Length(BSound* sound) {
@@ -136,5 +135,5 @@ float SoundPlayer::Length(BSound* sound) {
         return -1.0f;
     }
 
-    return (float)sound->SoundAsset.frameCount / sound->SoundAsset.stream.sampleRate;
+    return GetMusicTimeLength(sound->SoundAsset);
 }
